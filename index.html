@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Betala sen? – vad kostar det egentligen</title>
+  <meta name="description" content="Räkna ut vad &quot;betala sen&quot;, delbetalning och minsta belopp egentligen kostar. Gör en budget, se hur en skuld växer och lär dig vad en betalningsanmärkning är.">
+  <meta name="skolappar:version" content="1.0.0">
+  <meta name="skolappar:updated" content="2026-12-04">
+  <meta name="theme-color" content="#2b4a3f">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="app.css">
+  <!-- Skolappar's snippet: anonymous counts of how the app is used, for its maker. Remove the line to opt out. -->
+  <script src="https://www.skolappar.org/kotten.js" defer></script></head>
+<body>
+  <main id="app" class="app">
+    <!-- Top left is Kotten's (Skolappar's home button): the bar starts to the right of it (style.css, .bar) -->
+    <header class="bar">
+      <button class="back" id="back" type="button" hidden aria-label="Tillbaka till stationerna">‹ Stationer</button>
+      <span class="score" id="score" aria-live="polite">⭐ 0</span>
+      <button class="icon" id="sound" type="button" aria-label="Ljud på" aria-pressed="true">🔊</button>
+    </header>
+
+    <section class="screen" id="home">
+      <h1>Betala sen?</h1>
+      <p class="lead">”Köp nu, betala sen” låter gratis. Ibland är det det – ibland inte. Räkna själv på vad en hoodie, en mobil eller en konsertbiljett egentligen kostar.</p>
+      <div class="stations">
+        <button class="station" data-go="kassa" type="button"><span class="emoji">🛒</span><b>Kassan</b><small>betala nu, om 30 dagar eller dela upp?</small><i id="star-kassa"></i></button>
+        <button class="station" data-go="budget" type="button"><span class="emoji">📊</span><b>Månadsbudgeten</b><small>veckopeng, sommarjobb och abonnemang</small><i id="star-budget"></i></button>
+        <button class="station" data-go="skuld" type="button"><span class="emoji">📈</span><b>Skulden som växer</b><small>ränta på ränta och minsta beloppet</small><i id="star-skuld"></i></button>
+        <button class="station" data-go="kredit" type="button"><span class="emoji">🔎</span><b>Kreditkollen</b><small>från påminnelse till betalningsanmärkning</small><i id="star-kredit"></i></button>
+        <button class="station" data-go="plan" type="button"><span class="emoji">🧭</span><b>Planera köpet</b><small>tre sätt att köpa samma sak</small><i id="star-plan"></i></button>
+        <button class="station" data-go="quiz" type="button"><span class="emoji">📝</span><b>Slutkollen</b><small>åtta blandade frågor</small><i id="star-quiz"></i></button>
+      </div>
+      <div class="row"><button class="ghost" data-go="info" type="button">För läraren</button></div>
+      <p class="fine">Alla butiker, betaltjänster, priser, avgifter och räntor i appen är påhittade exempel. Lagregler som nämns gäller i Sverige. Gratis, utan konto och utan reklam. Ingenting du skriver lämnar enheten.</p>
+    </section>
+
+    <!-- Station 1: an invented checkout -->
+    <section class="screen" id="kassa" hidden>
+      <h2>Kassan</h2>
+      <p class="task" id="kassa-predict" hidden></p>
+      <p class="task">Välj en vara och ett sätt att betala. Kvittot visar vad det kostar <b>till slut</b>. Prova också vad som händer om du glömmer att betala.</p>
+      <div class="model">
+        <div class="shop">
+          <div class="shop-head"><b>Butiken Nordling</b> <span class="pill">kassa</span></div>
+          <div class="seg wrap" id="kassa-items" role="group" aria-label="Vara"></div>
+          <div class="payopts" id="kassa-pay" role="radiogroup" aria-label="Sätt att betala"></div>
+          <div class="seg wrap" id="kassa-scen" role="group" aria-label="Betalar du i tid?"></div>
+        </div>
+        <div class="receipt" id="kassa-receipt" aria-live="polite"></div>
+      </div>
+      <p class="fine">Exempel: betaltjänsten Sennu och alla avgifter här är påhittade. Påminnelseavgift (högst 60 kr) och inkassoavgift (högst 180 kr) är de högsta belopp som lagen tillåter.</p>
+      <div class="go-row"><button class="primary" id="kassa-start" type="button">Starta utmaningen (6 uppgifter)</button></div>
+      <div class="tasks" id="kassa-tasks" hidden></div>
+    </section>
+
+    <!-- Station 2: a monthly budget with sliders -->
+    <section class="screen" id="budget" hidden>
+      <h2>Månadsbudgeten</h2>
+      <p class="task">En påhittad elev i åk 8. Dra i reglagen: vad kommer in och vad går ut varje månad? (Det du ställer in sparas inte.)</p>
+      <div class="model budget-model">
+        <div class="sliders" id="budget-sliders"></div>
+        <div class="budget-out" id="budget-out" aria-live="polite"></div>
+      </div>
+      <div class="go-row"><button class="primary" id="budget-start" type="button">Starta utmaningen (6 uppgifter)</button></div>
+      <div class="tasks" id="budget-tasks" hidden></div>
+    </section>
+
+    <!-- Station 3: compound interest and the minimum payment -->
+    <section class="screen" id="skuld" hidden>
+      <h2>Skulden som växer</h2>
+      <p class="task" id="skuld-predict"></p>
+      <div class="model skuld-model">
+        <div class="sliders" id="skuld-sliders"></div>
+        <div class="chart-card"><svg id="skuld-chart" viewBox="0 0 600 320" role="img" aria-label="Diagram över skulden månad för månad"></svg><div class="legend" id="skuld-legend"></div></div>
+        <div class="skuld-out" id="skuld-out" aria-live="polite"></div>
+      </div>
+      <div class="go-row"><button class="primary" id="skuld-start" type="button">Starta utmaningen (6 uppgifter)</button></div>
+      <div class="tasks" id="skuld-tasks" hidden></div>
+    </section>
+
+    <!-- Station 4: credit checks and the record of non-payment -->
+    <section class="screen" id="kredit" hidden>
+      <h2>Kreditkollen <span class="count" id="kredit-count"></span></h2>
+      <div id="kredit-body"></div>
+      <div class="tasks" id="kredit-tasks" hidden></div>
+    </section>
+
+    <!-- Station 5: one purchase, three plans -->
+    <section class="screen" id="plan" hidden>
+      <h2>Planera köpet</h2>
+      <p class="task">Du vill köpa något du inte har råd med i dag. Jämför tre planer: <b>spara först</b>, <b>delbetala</b> eller <b>betala om 30 dagar</b>.</p>
+      <div class="model">
+        <div class="seg wrap" id="plan-items" role="group" aria-label="Vad vill du köpa?"></div>
+        <div class="sliders" id="plan-sliders"></div>
+        <div class="chart-card"><svg id="plan-chart" viewBox="0 0 600 300" role="img" aria-label="Tidslinje för de tre planerna"></svg></div>
+        <div class="plans" id="plan-cards" aria-live="polite"></div>
+      </div>
+      <p class="fine">Exempel: delbetalningen har aviavgift 29 kr i månaden och månadsränta 1,5 % på det som är kvar. Du betalar av lika mycket varje månad (rak amortering).</p>
+      <div class="go-row"><button class="primary" id="plan-start" type="button">Starta utmaningen (5 uppgifter)</button></div>
+      <div class="tasks" id="plan-tasks" hidden></div>
+    </section>
+
+    <!-- The quiz: core.js fills it from BANK in app.js -->
+    <section class="screen" id="quiz" hidden>
+      <h2>Slutkollen <span class="count" id="q-count"></span></h2>
+      <p class="question" id="q-text"></p>
+      <div class="choices" id="q-choices"></div>
+      <p class="feedback" id="q-fb" aria-live="assertive"></p>
+      <button class="primary" id="q-next" type="button" hidden>Nästa fråga</button>
+    </section>
+
+    <!-- For the teacher -->
+    <section class="screen" id="info" hidden>
+      <h2>För läraren</h2>
+      <p class="task">Appen kopplar ”köp nu, betala sen” till procent, förändringsfaktor och budget. Varje station börjar med en modell att prova, sedan kommer en utmaning med uppgifter som blir svårare. Fel svar ger först en ledtråd, sedan en uträkning steg för steg, och uppgiften kommer tillbaka i en ny variant.</p>
+      <h3>Lgr22 – det här tränar appen</h3>
+      <ul class="ids">
+        <li><b>HKK.7-9.2.1</b> Ungas privatekonomi. Konsumtion och ekonomisk planering, däribland att göra en budget.</li>
+        <li><b>HKK.7-9.2.2</b> Att handla på kredit, teckna abonnemang samt låna och spara pengar.</li>
+        <li><b>MA.7-9.5.3</b> Procent och förändringsfaktor för att uttrycka förändring samt beräkningar med procent i vardagliga situationer och inom olika ämnesområden.</li>
+        <li><b>MA.7-9.6.3</b> Enkla matematiska modeller och hur de kan användas i olika situationer.</li>
+        <li><b>SH.7-9.2.1</b> Hur hushållens, företagens, bankernas och det offentligas ekonomi hänger samman.</li>
+      </ul>
+      <h3>I en lektion</h3>
+      <ol class="ids">
+        <li>Visa Kassan på tavlan: låt klassen gissa vilket sätt att betala för mobilen som blir dyrast, och prova sedan.</li>
+        <li>Eleverna gör Månadsbudgeten och Skulden som växer i par (10–15 minuter) och jämför sina resultat.</li>
+        <li>Avsluta med Planera köpet och diskutera: vilken plan skulle du välja – och varför? Det finns inget enda rätt svar.</li>
+      </ol>
+      <h3>Förenklingar</h3>
+      <p class="task small">Alla priser, avgifter och räntor är påhittade exempel. Räntan läggs på en gång i månaden. Delbetalningen i exemplen har rak amortering (lika stor avbetalning varje månad). Dröjsmålsränta räknas inte med i kronor. Fakta om påminnelse (högst 60 kr), inkassokrav (högst 180 kr), dröjsmålsränta (referensräntan + 8 procentenheter om inget annat avtalats), kostnadstaket för snabblån och betalningsanmärkningar (kvar i tre år för en privatperson) gäller i Sverige.</p>
+      <h3>Läs mer</h3>
+      <ul class="ids links">
+        <li><a href="https://www.hallakonsument.se" target="_blank" rel="noopener">hallakonsument.se</a> – Konsumentverkets upplysningstjänst om köp, krediter och skulder</li>
+        <li><a href="https://www.konsumentverket.se" target="_blank" rel="noopener">konsumentverket.se</a> – Konsumentverket</li>
+        <li><a href="https://www.kronofogden.se" target="_blank" rel="noopener">kronofogden.se</a> – betalningsföreläggande och skulder</li>
+      </ul>
+    </section>
+  </main>
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
